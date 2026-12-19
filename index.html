@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuditFleet — a multi-agent code-audit crew that runs in your browser</title>
+<meta name="description" content="Paste code or point at a public GitHub repo. A crew of specialist agents audits it — security, correctness, performance, readability — and your code never leaves your device.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">⬢</div>
+    <div>
+      <h1>AuditFleet</h1>
+      <p class="tagline">A multi-agent code-audit crew that runs entirely in your browser.</p>
+    </div>
+  </div>
+  <p class="privacy">🔒 Your code never leaves this device. No backend, no signup, no API key required.</p>
+</header>
+
+<main>
+  <section class="panel" id="input-panel">
+    <h2>1 · Give the crew some code</h2>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="paste">Paste code</button>
+      <button class="tab" data-tab="upload">Upload files</button>
+      <button class="tab" data-tab="github">GitHub repo</button>
+      <button class="tab" data-tab="samples">Try a sample</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-paste">
+      <label>File name <input id="paste-name" value="pasted-code.js" spellcheck="false"></label>
+      <textarea id="paste-code" rows="10" spellcheck="false" placeholder="Paste JavaScript, TypeScript, or Python here…"></textarea>
+      <button id="add-paste">Add to audit</button>
+    </div>
+
+    <div class="tab-panel" id="panel-upload">
+      <p class="muted">Pick .js / .ts / .py files (max 100 KB each, 20 files / 200 KB total per run).</p>
+      <input type="file" id="upload-input" multiple accept=".js,.mjs,.cjs,.jsx,.ts,.tsx,.py">
+    </div>
+
+    <div class="tab-panel" id="panel-github">
+      <label>Public repo URL
+        <input id="repo-url" placeholder="https://github.com/owner/repo" spellcheck="false">
+      </label>
+      <button id="fetch-repo">Fetch source files</button>
+      <p class="muted">Fetches up to 20 .js/.ts/.py files via the public GitHub API (no key). Private repos are not supported.</p>
+    </div>
+
+    <div class="tab-panel" id="panel-samples">
+      <p class="muted">Deliberately flawed samples — see the crew catch real issues. The clean sample should earn an A.</p>
+      <button data-sample="samples/vulnerable.js">Load vulnerable.js</button>
+      <button data-sample="samples/vulnerable.py">Load vulnerable.py</button>
+      <button data-sample="samples/clean.js">Load clean.js</button>
+    </div>
+
+    <h3>Queued files</h3>
+    <ul id="file-list"></ul>
+
+    <div class="llm-box">
+      <label>Optional: Gemini API key (free tier) — powers the Synthesizer's narrative summary.
+        <input id="gemini-key" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="muted" id="llm-status">LLM mode off — deterministic summary. Paste a free Gemini API key to enable narrative synthesis.</p>
+      <p class="muted">The key stays in memory only. It is never saved, never logged, and is sent only to Google's API.</p>
+    </div>
+
+    <button id="run-btn" class="primary" disabled>Add code to audit</button>
+    <p id="status" class="status"></p>
+  </section>
+
+  <section class="panel" id="trace-panel">
+    <h2>2 · Watch the crew work</h2>
+    <p class="muted">Orchestrator dispatches four specialist agents in parallel; each is isolated and time-boxed, so one failure never kills the run.</p>
+    <div class="crew">
+      <div class="agent-card" style="--ac:#e5484d"><b>Sentinel</b><span>Security</span></div>
+      <div class="agent-card" style="--ac:#f76b15"><b>BugHunter</b><span>Correctness</span></div>
+      <div class="agent-card" style="--ac:#0090ff"><b>PerfAnalyst</b><span>Performance</span></div>
+      <div class="agent-card" style="--ac:#46a758"><b>DocSmith</b><span>Readability</span></div>
+      <div class="agent-card" style="--ac:#8e4ec6"><b>Synthesizer</b><span>Verdict</span></div>
+      <div class="agent-card" style="--ac:#6e56cf"><b>Orchestrator</b><span>Coordination</span></div>
+    </div>
+    <div id="trace" class="trace"><p class="muted">No run yet.</p></div>
+  </section>
+
+  <section class="panel" id="report-panel">
+    <h2>3 · Verdict</h2>
+    <div id="report"><p class="muted">Run an audit to see the grade, the prioritized fixes, and every finding grouped by agent.</p></div>
+  </section>
+</main>
+
+<footer>
+  <p>AuditFleet — built for the Zyrelyx Global AI Hackathon (Dec 2026). Open source (MIT). JavaScript parsing by <a href="https://github.com/acornjs/acorn" target="_blank" rel="noopener">Acorn</a> (MIT). No code you audit is uploaded anywhere.</p>
+  <p><a href="https://github.com/bubu-agent/auditfleet" target="_blank" rel="noopener">Source on GitHub</a></p>
+</footer>
+
+<script src="vendor/acorn.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
